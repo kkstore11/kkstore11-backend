@@ -1,0 +1,35 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Rate limiter (anti spam)
+const limiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 menit
+  max: 100,
+});
+app.use(limiter);
+
+// Koneksi ke MongoDB
+mongoose.connect(process.env.MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+  .then(() => console.log('✅ MongoDB Terhubung'))
+  .catch((err) => console.error('❌ MongoDB Error:', err.message));
+
+// Route default
+app.get('/', (req, res) => {
+  res.json({ ok: true, message: 'API KKSTORE11 Aktif!' });
+});
+
+// TODO: nanti kita tambah route lain (auth, member, admin, dll)
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server berjalan di port ${PORT}`);
+});
